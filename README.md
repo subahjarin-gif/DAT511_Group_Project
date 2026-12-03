@@ -5,7 +5,7 @@ This project cleans the [UCI Human Activity Recognition dataset](https://archive
 ## Files
 
 - `GroupWork.R`: Merges and cleans the data, selects mean and standard deviation measurements, and calculates averages by subject and activity.
-- `TidyData.txt`: Final tidy dataset (180 rows and 68 columns).
+- `TidyData.csv`: Final tidy dataset (180 rows and 68 columns).
 - `CodeBook.md`: Variable descriptions, summaries and cleaning steps.
 
 ## How to run
