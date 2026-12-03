@@ -1,0 +1,225 @@
+---
+title: "CodeBook.Md"
+author: "Jarin Subah"
+date: "2026-12-03"
+output: pdf_document
+---
+# CodeBook
+
+## 1. Data Overview
+
+This project uses the [Human Activity Recognition Using Smartphones dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) from the UCI Machine Learning Repository. Smartphone sensors recorded participants' movements during different activities.
+
+The final dataset, `TidyData.txt`, contains one row for each subject and activity combination.
+
+The results below are calculated from the given data and shown after each reporting code block. To recreate them in R, run the R script first:
+
+```r
+source("GroupWork.R")
+```
+
+Check the dimensions of the original and final datasets:
+
+```r
+dim(merged_data)
+dim(tidy_data)
+```
+
+**Output:**
+
+```text
+[1] 10299   563
+[1]   180    68
+```
+
+Find the number of subjects, activities and measurement variables:
+
+```r
+length(unique(tidy_data$subject))
+length(unique(tidy_data$activity))
+ncol(tidy_data) - 2
+```
+
+**Output (subjects, activities, measurements):**
+
+```text
+[1] 30
+[1] 6
+[1] 66
+```
+
+## 2. Variable Descriptions
+
+- `subject`: Participant ID (integer, no unit).
+- `activity`: Name of the activity performed (character, no unit).
+- All remaining columns: Numeric movement measurements averaged for each subject and activity. These values are normalized and have no physical units.
+
+The measurement names use the following terms:
+
+- `time` and `frequency`: Time and frequency measurements.
+- `Body` and `Gravity`: Body movement and gravitational components.
+- `Acceleration`: Change in velocity over time.
+- `Gyroscope`: Rotational movement.
+- `Jerk`: Rate of change of acceleration or angular velocity.
+- `Magnitude`: Overall size of the signal.
+- `Mean`: Average of the original signal within a recording window.
+- `StandardDeviation`: Variation of the original signal within a recording window.
+- `X`, `Y`, `Z`: Sensor axes.
+
+For example, `timeBodyAccelerationMeanX` represents the time mean of body acceleration along the X axis, averaged for a subject and activity.
+
+Display the activities and their counts in the final dataset:
+
+```r
+as.data.frame(table(tidy_data$activity))
+```
+
+**Output:**
+
+```text
+                 Var1  Freq
+1              LAYING    30
+2             SITTING    30
+3            STANDING    30
+4             WALKING    30
+5  WALKING_DOWNSTAIRS    30
+6    WALKING_UPSTAIRS    30
+```
+
+### Measurement summaries
+
+The following code creates a table showing the minimum, average and maximum of each measurement column in the final tidy dataset.
+
+```r
+measurement_columns <- tidy_data[, -c(1, 2)]
+
+measurement_summary <- data.frame(
+  Variable = names(measurement_columns),
+  Minimum = round(sapply(measurement_columns, min), 3),
+  Mean = round(sapply(measurement_columns, mean), 3),
+  Maximum = round(sapply(measurement_columns, max), 3),
+  row.names = NULL
+)
+
+print(measurement_summary, row.names = FALSE)
+```
+
+**Output (all 66 measurement variables):**
+
+```text
+                                               Variable  Minimum   Mean  Maximum
+                              timeBodyAccelerationMeanX    0.222  0.274    0.301
+                              timeBodyAccelerationMeanY   -0.041 -0.018   -0.001
+                              timeBodyAccelerationMeanZ   -0.153 -0.109   -0.075
+                 timeBodyAccelerationStandardDeviationX   -0.996 -0.558    0.627
+                 timeBodyAccelerationStandardDeviationY   -0.990 -0.460    0.617
+                 timeBodyAccelerationStandardDeviationZ   -0.988 -0.576    0.609
+                           timeGravityAccelerationMeanX   -0.680  0.697    0.975
+                           timeGravityAccelerationMeanY   -0.480 -0.016    0.957
+                           timeGravityAccelerationMeanZ   -0.495  0.074    0.958
+              timeGravityAccelerationStandardDeviationX   -0.997 -0.964   -0.830
+              timeGravityAccelerationStandardDeviationY   -0.994 -0.952   -0.644
+              timeGravityAccelerationStandardDeviationZ   -0.991 -0.936   -0.610
+                          timeBodyAccelerationJerkMeanX    0.043  0.079    0.130
+                          timeBodyAccelerationJerkMeanY   -0.039  0.008    0.057
+                          timeBodyAccelerationJerkMeanZ   -0.067 -0.005    0.038
+             timeBodyAccelerationJerkStandardDeviationX   -0.995 -0.595    0.544
+             timeBodyAccelerationJerkStandardDeviationY   -0.990 -0.565    0.355
+             timeBodyAccelerationJerkStandardDeviationZ   -0.993 -0.736    0.031
+                                 timeBodyGyroscopeMeanX   -0.206 -0.032    0.193
+                                 timeBodyGyroscopeMeanY   -0.204 -0.074    0.027
+                                 timeBodyGyroscopeMeanZ   -0.072  0.087    0.179
+                    timeBodyGyroscopeStandardDeviationX   -0.994 -0.692    0.268
+                    timeBodyGyroscopeStandardDeviationY   -0.994 -0.653    0.477
+                    timeBodyGyroscopeStandardDeviationZ   -0.986 -0.616    0.565
+                             timeBodyGyroscopeJerkMeanX   -0.157 -0.096   -0.022
+                             timeBodyGyroscopeJerkMeanY   -0.077 -0.043   -0.013
+                             timeBodyGyroscopeJerkMeanZ   -0.092 -0.055   -0.007
+                timeBodyGyroscopeJerkStandardDeviationX   -0.997 -0.704    0.179
+                timeBodyGyroscopeJerkStandardDeviationY   -0.997 -0.764    0.296
+                timeBodyGyroscopeJerkStandardDeviationZ   -0.995 -0.710    0.193
+                      timeBodyAccelerationMagnitudeMean   -0.986 -0.497    0.645
+         timeBodyAccelerationMagnitudeStandardDeviation   -0.986 -0.544    0.428
+                   timeGravityAccelerationMagnitudeMean   -0.986 -0.497    0.645
+      timeGravityAccelerationMagnitudeStandardDeviation   -0.986 -0.544    0.428
+                  timeBodyAccelerationJerkMagnitudeMean   -0.993 -0.608    0.434
+     timeBodyAccelerationJerkMagnitudeStandardDeviation   -0.995 -0.584    0.451
+                         timeBodyGyroscopeMagnitudeMean   -0.981 -0.565    0.418
+            timeBodyGyroscopeMagnitudeStandardDeviation   -0.981 -0.630    0.300
+                     timeBodyGyroscopeJerkMagnitudeMean   -0.997 -0.736    0.088
+        timeBodyGyroscopeJerkMagnitudeStandardDeviation   -0.998 -0.755    0.250
+                         frequencyBodyAccelerationMeanX   -0.995 -0.576    0.537
+                         frequencyBodyAccelerationMeanY   -0.989 -0.489    0.524
+                         frequencyBodyAccelerationMeanZ   -0.989 -0.630    0.281
+            frequencyBodyAccelerationStandardDeviationX   -0.997 -0.552    0.659
+            frequencyBodyAccelerationStandardDeviationY   -0.991 -0.481    0.560
+            frequencyBodyAccelerationStandardDeviationZ   -0.987 -0.582    0.687
+                     frequencyBodyAccelerationJerkMeanX   -0.995 -0.614    0.474
+                     frequencyBodyAccelerationJerkMeanY   -0.989 -0.588    0.277
+                     frequencyBodyAccelerationJerkMeanZ   -0.992 -0.714    0.158
+        frequencyBodyAccelerationJerkStandardDeviationX   -0.995 -0.612    0.477
+        frequencyBodyAccelerationJerkStandardDeviationY   -0.990 -0.571    0.350
+        frequencyBodyAccelerationJerkStandardDeviationZ   -0.993 -0.756   -0.006
+                            frequencyBodyGyroscopeMeanX   -0.993 -0.637    0.475
+                            frequencyBodyGyroscopeMeanY   -0.994 -0.677    0.329
+                            frequencyBodyGyroscopeMeanZ   -0.986 -0.604    0.492
+               frequencyBodyGyroscopeStandardDeviationX   -0.995 -0.711    0.197
+               frequencyBodyGyroscopeStandardDeviationY   -0.994 -0.645    0.646
+               frequencyBodyGyroscopeStandardDeviationZ   -0.987 -0.658    0.522
+                 frequencyBodyAccelerationMagnitudeMean   -0.987 -0.537    0.587
+    frequencyBodyAccelerationMagnitudeStandardDeviation   -0.988 -0.621    0.179
+             frequencyBodyAccelerationJerkMagnitudeMean   -0.994 -0.576    0.538
+frequencyBodyAccelerationJerkMagnitudeStandardDeviation   -0.994 -0.599    0.316
+                    frequencyBodyGyroscopeMagnitudeMean   -0.987 -0.667    0.204
+       frequencyBodyGyroscopeMagnitudeStandardDeviation   -0.981 -0.672    0.237
+                frequencyBodyGyroscopeJerkMagnitudeMean   -0.998 -0.756    0.147
+   frequencyBodyGyroscopeJerkMagnitudeStandardDeviation   -0.998 -0.772    0.288
+```
+
+
+The original measurement values were normalized between -1 and 1. The final standard deviation columns contain averages of the original standard deviations, not newly calculated standard deviations.
+
+## 3. Missing Data
+
+Check for missing values in the original merged data and the final tidy dataset:
+
+```r
+sum(is.na(merged_data))
+sum(is.na(tidy_data))
+```
+
+**Output:**
+
+```text
+[1] 0
+[1] 0
+```
+
+No missing values were found in the supplied data, so no rows were removed and no values were replaced.
+
+## 4. Data Cleaning Steps
+
+1. Combined training and test data with subject IDs and activity codes.
+2. Selected only measurements containing `mean()` or `std()`.
+3. Replaced activity codes with activity names.
+4. Renamed measurement variables to make them easier to understand.
+5. Used `aggregate()` to calculate the average of each measurement for each subject and activity, then saved the result as `TidyData.txt`.
+
+## 5. Code Instructions
+
+Place `GroupWork.R` and the original dataset in the same working directory. Open RStudio, set the working directory to that folder and run:
+
+```r
+source("GroupWork.R")
+```
+
+To open the final dataset separately, use:
+
+```r
+tidy_data <- read.table("TidyData.txt", header = TRUE)
+View(tidy_data)
+```
+
+## 6. Analysis Description
+
+The project prepares tidy data for further analysis, like comparing movement measurements across subjects and activities. No statistical analysis were performed.
